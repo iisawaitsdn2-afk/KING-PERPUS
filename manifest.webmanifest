@@ -1,0 +1,19 @@
+{
+  "name": "KING PERPUS – Literasi ISWA 2027–2028",
+  "short_name": "King Perpus",
+  "description": "Sistem perpustakaan Bagian Pendidikan Literasi ISWA: peminjaman buku, denda, anggota, dan presensi.",
+  "lang": "id",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1b1546",
+  "theme_color": "#4f46e5",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
