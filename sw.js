@@ -1,14 +1,14 @@
 // Service worker KING PERPUS — cache app shell, data tetap lewat Google Sheets/localStorage.
-const VERSION = "kp-v2";
+const VERSION = "kp-v3";
 const SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/maskable-512.png",
-  "./icons/apple-touch-icon.png",
-  "./icons/favicon-32.png"
+  "./icon-192.png",
+  "./icon-512.png",
+  "./maskable-512.png",
+  "./apple-touch-icon.png",
+  "./favicon-32.png"
 ];
 
 self.addEventListener("install", (e) => {
@@ -52,14 +52,3 @@ self.addEventListener("fetch", (e) => {
         .then((r) => { const copy = r.clone(); caches.open(VERSION).then((c) => c.put("./index.html", copy)); return r; })
         .catch(() => caches.match("./index.html"))
     );
-    return;
-  }
-
-  // Aset lain: cache-first.
-  e.respondWith(
-    caches.match(req).then((hit) => hit || fetch(req).then((r) => {
-      if (r.ok) { const copy = r.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
-      return r;
-    }))
-  );
-});
