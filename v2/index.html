@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071326">
+<title>KING-PERPUS V2 — Preview</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+:root{color-scheme:dark;--bg:#071326;--panel:#0d1d34;--panel2:#112640;--line:#203955;--text:#eef6ff;--muted:#9db0c7;--blue:#55a9ff;--cyan:#67e8f9;--pink:#f18ac7;--green:#55d6a2;--gold:#f4c96b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 550px at 10% -10%,#163b68 0,transparent 65%),radial-gradient(700px 500px at 100% 10%,#302253 0,transparent 65%),var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;min-height:100vh}button,input{font:inherit}button{cursor:pointer}.wrap{width:min(1160px,calc(100% - 36px));margin:auto}.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0}.brand{display:flex;align-items:center;gap:12px;font:800 17px "Plus Jakarta Sans";letter-spacing:.08em}.crown{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#2563eb,#8b5cf6);font-size:22px;box-shadow:0 10px 30px #2563eb55}.top small{color:var(--muted);font-size:12px}.btn{border:1px solid var(--line);background:#132943;color:var(--text);border-radius:13px;padding:11px 16px;font-weight:700;transition:.2s}.btn:hover{transform:translateY(-1px);border-color:var(--blue)}.primary{background:linear-gradient(135deg,#2678db,#6257d9);border:0;box-shadow:0 12px 30px #2563eb33}.ghost{background:transparent}.hero{padding:62px 0 38px;display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center}.eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}.hero h1{font:800 clamp(42px,7vw,76px)/1.02 "Plus Jakarta Sans";margin:18px 0}.hero h1 span{background:linear-gradient(90deg,#70c4ff,#b4a4ff);-webkit-background-clip:text;color:transparent}.lead{color:var(--muted);font-size:17px;line-height:1.8;max-width:620px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.visual{min-height:330px;border:1px solid #355273;border-radius:30px;background:linear-gradient(145deg,#15365a,#111d3d 58%,#261d4c);padding:24px;position:relative;overflow:hidden;box-shadow:0 30px 80px #0005}.visual:before,.visual:after{content:"";position:absolute;border-radius:50%;filter:blur(2px)}.visual:before{width:230px;height:230px;right:-35px;top:-50px;background:#3b82f655}.visual:after{width:180px;height:180px;left:-55px;bottom:-70px;background:#a855f755}.bookstack{position:absolute;inset:0;display:grid;place-items:center;font-size:100px;filter:drop-shadow(0 20px 20px #0007)}.float{position:absolute;z-index:1;background:#09182bdc;border:1px solid #54749a;border-radius:16px;padding:12px 15px;backdrop-filter:blur(10px)}.float b{display:block}.float small{color:var(--muted)}.f1{top:25px;left:22px}.f2{right:20px;bottom:28px}.section{padding:34px 0}.section h2{font:800 28px "Plus Jakarta Sans";margin:0 0 10px}.muted{color:var(--muted);line-height:1.7}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}.card{background:linear-gradient(160deg,#10243d,#0b1a2e);border:1px solid var(--line);border-radius:20px;padding:20px}.card .ico{font-size:25px;margin-bottom:13px}.card h3{margin:0 0 7px;font:700 16px "Plus Jakarta Sans"}.card p{margin:0;color:var(--muted);line-height:1.65;font-size:14px}.developer{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.avatar{width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#1e6bb6,#8b5cf6);display:grid;place-items:center;font-size:30px}.devtext{flex:1;min-width:220px}.devtext h3{margin:0 0 5px}.portal{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}.portal button{padding:26px;text-align:left;border-radius:22px;min-height:160px}.portal .boy{background:linear-gradient(145deg,#103b67,#0c2544);border:1px solid #347fc0}.portal .girl{background:linear-gradient(145deg,#51264d,#2a1b3e);border:1px solid #a94e91}.portal strong{display:block;font:800 23px "Plus Jakarta Sans";margin:10px 0 5px}.portal span{color:#c1d0e2;font-size:13px}.view{display:none;padding:24px 0 70px}.view.active{display:block}.viewhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}.viewhead h2{font:800 30px "Plus Jakarta Sans";margin:0}.search{display:flex;align-items:center;gap:10px;background:#0b1d32;border:1px solid var(--line);border-radius:14px;padding:0 13px;min-width:min(100%,330px)}.search svg{width:19px;height:19px;stroke:#a9c4df;fill:none;stroke-width:2}.search input{background:transparent;border:0;outline:0;color:var(--text);padding:13px 0;width:100%}.books{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.book{background:#0e2036;border:1px solid var(--line);border-radius:18px;overflow:hidden}.cover{height:150px;display:grid;place-items:center;font-size:54px;background:linear-gradient(135deg,#153e68,#30275a)}.book:nth-child(2n) .cover{background:linear-gradient(135deg,#4a2c5e,#1e3b59)}.bookbody{padding:14px}.bookbody b{display:block;line-height:1.4}.bookbody small{display:block;color:var(--muted);margin-top:6px}.tag{display:inline-block;border:1px solid #31506d;color:#b8d5ef;border-radius:30px;padding:4px 8px;font-size:11px;margin-top:10px}.notice{border:1px solid #705d36;background:#332a18;color:#f5d99a;padding:14px 16px;border-radius:14px;line-height:1.6}.adminbox{max-width:650px;margin:20px auto}.adminbox h2{font:800 30px "Plus Jakarta Sans"}.adminbox input{width:100%;background:#091a2d;color:white;border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0 14px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat b{font:800 28px "Plus Jakarta Sans";display:block}.stat small{color:var(--muted)}.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse;margin-top:16px}.table th,.table td{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:13px}.table th{color:#9fc8ed}.foot{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:12px;margin-top:40px}
+@media(max-width:850px){.hero{grid-template-columns:1fr;padding-top:35px}.visual{min-height:250px}.grid{grid-template-columns:1fr 1fr}.books{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.wrap{width:min(100% - 24px,1160px)}.portal{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.hero h1{font-size:43px}.top small{display:none}.books{gap:9px}.cover{height:120px}.card{padding:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><div class="crown">♛</div><div>KING-PERPUS<small style="display:block;letter-spacing:.16em;margin-top:3px">DIGITAL LIBRARY · ISWA</small></div></div>
+  <button class="btn ghost" onclick="show('intro')">Beranda</button>
+</header>
+
+<main id="intro" class="view active">
+  <section class="hero">
+    <div><div class="eyebrow">Digital Library Management System</div>
+      <h1>Read More,<br><span>Rule Your Future.</span></h1>
+      <p class="lead">Selamat datang di KING-PERPUS, perpustakaan digital Bagian Pendidikan Literasi ISWA. Temukan koleksi buku, kenali layanan perpustakaan, dan dukung budaya membaca santri.</p>
+      <div class="actions"><button class="btn primary" onclick="show('developer')">Mulai mengenal KING-PERPUS →</button><button class="btn" onclick="show('catalog')">Lihat katalog</button></div>
+    </div>
+    <div class="visual"><div class="float f1"><b>📚 Digital Collection</b><small>Katalog terorganisasi</small></div><div class="bookstack">📚</div><div class="float f2"><b>Literasi ISWA</b><small>Belajar · Membaca · Bertumbuh</small></div></div>
+  </section>
+  <section class="section"><div class="eyebrow">Tentang layanan</div><h2>Satu ruang untuk perjalanan literasi</h2><p class="muted">KING-PERPUS dirancang untuk membantu pengelolaan koleksi dan administrasi peminjaman perpustakaan secara tertata.</p>
+    <div class="grid">
+      <article class="card"><div class="ico">🔎</div><h3>Pencarian Buku</h3><p>Temukan buku berdasarkan judul, penulis, atau genre dengan pencarian yang mudah.</p></article>
+      <article class="card"><div class="ico">📖</div><h3>Katalog Terstruktur</h3><p>Lihat informasi koleksi dan ketersediaan buku yang dikelola perpustakaan.</p></article>
+      <article class="card"><div class="ico">🛡️</div><h3>Administrasi Terpusat</h3><p>Peminjaman dan pengembalian dicatat oleh admin sesuai prosedur perpustakaan.</p></article>
+    </div>
+  </section>
+  <section class="section"><div class="card developer"><div class="avatar">♛</div><div class="devtext"><div class="eyebrow">Developer</div><h3>Tim Pengembang KING-PERPUS</h3><p class="muted">Dikembangkan untuk mendukung digitalisasi layanan Pendidikan Literasi ISWA.</p></div><button class="btn" onclick="show('developer')">Profil pembuat</button></div></section>
+  <section class="section"><div class="eyebrow">Choose your portal</div><h2>Pilih portal perpustakaan</h2><p class="muted">Pilih portal sesuai unit layanan. Data transaksi dan akses administrasi dipisahkan berdasarkan kategori.</p>
+    <div class="portal"><button class="boy" onclick="selectPortal('Putra')"><div style="font-size:30px">🔷</div><strong>PORTAL PUTRA</strong><span>Masuk ke katalog dan layanan perpustakaan putra →</span></button><button class="girl" onclick="selectPortal('Putri')"><div style="font-size:30px">🌸</div><strong>PORTAL PUTRI</strong><span>Masuk ke katalog dan layanan perpustakaan putri →</span></button></div>
+  </section>
+</main>
+
+<section id="developer" class="view">
+  <div class="viewhead"><h2>Tentang Pembuat</h2><button class="btn" onclick="show('intro')">← Kembali</button></div>
+  <div class="card developer"><div class="avatar">♛</div><div class="devtext"><div class="eyebrow">Digital Literacy Project</div><h3>Pengembangan KING-PERPUS</h3><p class="muted">Proyek digitalisasi administrasi perpustakaan Bagian Pendidikan Literasi ISWA 2027–2028. Identitas, foto, dan biodata pembuat dapat dilengkapi pada tahap finalisasi konten.</p></div></div>
+  <div class="grid"><article class="card"><h3>Visi</h3><p>Mendorong pengelolaan perpustakaan yang rapi, mudah diakses, dan berkelanjutan.</p></article><article class="card"><h3>Fokus</h3><p>Digitalisasi katalog, pencatatan transaksi, dan dokumentasi laporan.</p></article><article class="card"><h3>Teknologi</h3><p>Web responsif, PWA, dan backend terintegrasi.</p></article></div>
+  <div class="actions"><button class="btn primary" onclick="show('intro')">Lanjut ke beranda</button><button class="btn" onclick="show('download')">Panduan instalasi</button></div>
+</section>
+
+<section id="catalog" class="view">
+  <div class="viewhead"><div><div class="eyebrow" id="portalLabel">Katalog Publik</div><h2>Katalog Buku</h2></div><button class="btn" onclick="show('intro')">← Beranda</button></div>
+  <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><input id="searchBook" placeholder="Cari judul, penulis, atau genre..." oninput="filterBooks()"></div>
+  <div class="books" id="bookGrid" style="margin-top:18px">
+    <article class="book" data-search="samudra di balik jendela fiksi"><div class="cover">🌊</div><div class="bookbody"><b>Samudra di Balik Jendela</b><small>Contoh katalog · Fiksi</small><span class="tag">Data contoh</span></div></article>
+    <article class="book" data-search="mengenal bumi sains"><div class="cover">🌍</div><div class="bookbody"><b>Mengenal Bumi</b><small>Contoh katalog · Sains</small><span class="tag">Data contoh</span></div></article>
+    <article class="book" data-search="sejarah peradaban sejarah"><div class="cover">🏛️</div><div class="bookbody"><b>Sejarah Peradaban</b><small>Contoh katalog · Sejarah</small><span class="tag">Data contoh</span></div></article>
+    <article class="book" data-search="bahasa arab bahasa"><div class="cover">📝</div><div class="bookbody"><b>Pengantar Bahasa Arab</b><small>Contoh katalog · Bahasa</small><span class="tag">Data contoh</span></div></article>
+  </div>
+  <p class="muted" style="font-size:12px;margin-top:16px">Kartu di atas adalah data demonstrasi, bukan koleksi asli. Katalog nyata akan dihubungkan ke database setelah struktur stok dan katalog dikonfirmasi.</p>
+</section>
+
+<section id="download" class="view">
+  <div class="viewhead"><h2>Download & Install</h2><button class="btn" onclick="show('intro')">← Beranda</button></div>
+  <p class="muted">KING-PERPUS direncanakan tersedia sebagai Progressive Web App (PWA), sehingga dapat dipasang dari browser pada perangkat yang mendukung.</p>
+  <div class="grid">
+    <article class="card"><div class="ico">🪟</div><h3>Windows</h3><p>Pasang melalui Chrome atau Edge menggunakan menu Install App.</p></article>
+    <article class="card"><div class="ico">🐧</div><h3>Linux</h3><p>Pasang melalui browser berbasis Chromium yang mendukung PWA.</p></article>
+    <article class="card"><div class="ico">🍎</div><h3>macOS</h3><p>Gunakan Install App di Chrome/Edge atau Add to Dock di Safari yang mendukung.</p></article>
+    <article class="card"><div class="ico">🤖</div><h3>Android</h3><p>Gunakan menu Install App atau Tambahkan ke layar utama di browser.</p></article>
+    <article class="card"><div class="ico">📱</div><h3>iPhone / iPad</h3><p>Buka melalui Safari, lalu pilih Bagikan dan Tambah ke Layar Utama.</p></article>
+    <article class="card"><div class="ico">🎬</div><h3>Video Tutorial</h3><p>Video cara masuk dan memasang aplikasi akan ditambahkan setelah proses rekaman.</p></article>
+  </div>
+</section>
+
+<section id="admin" class="view">
+  <div class="viewhead"><h2>Area Administrator</h2><button class="btn" onclick="show('intro')">← Beranda</button></div>
+  <div class="adminbox card"><div class="eyebrow">Secure administration</div><h2>Admin sign-in</h2><p class="muted">Dashboard, transaksi, dan Analytics hanya tersedia untuk admin yang telah diverifikasi oleh backend.</p><div class="notice">Mode preview: autentikasi dan database belum dihubungkan. Tidak ada PIN demo atau kredensial yang disimpan di halaman publik.</div><p class="muted">Tahap integrasi berikutnya akan mengaktifkan peran Admin Putra, Admin Putri, dan Super Admin dengan pemeriksaan akses di server.</p></div>
+</section>
+
+<footer class="foot">KING-PERPUS V2 · Preview pengembangan · Pendidikan Literasi ISWA 2027–2028</footer>
+</div>
+<script>
+function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));window.scrollTo({top:0,behavior:'smooth'})}
+function selectPortal(g){sessionStorage.setItem('kpPortal',g);document.getElementById('portalLabel').textContent='Portal '+g;show('catalog')}
+function filterBooks(){const q=document.getElementById('searchBook').value.toLowerCase();document.querySelectorAll('#bookGrid .book').forEach(b=>b.hidden=!b.dataset.search.includes(q))}
+</script>
+</body>
+</html>
