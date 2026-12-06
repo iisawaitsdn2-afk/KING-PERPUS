@@ -1,5 +1,5 @@
 // Service worker KING PERPUS — cache app shell, data tetap lewat Google Sheets/localStorage.
-const VERSION = "kp-v4";
+const VERSION = "kp-v5";
 const SHELL = [
   "./",
   "./index.html",
@@ -47,6 +47,9 @@ self.addEventListener("fetch", (e) => {
   }
 
   if (url.origin !== location.origin) return;
+
+  // Video tutorial (.mp4): biarkan browser mengunduh langsung, tidak di-cache.
+  if (url.pathname.endsWith(".mp4")) return;
 
   // Halaman: network-first agar update cepat, fallback ke cache saat offline.
   if (req.mode === "navigate") {
