@@ -1,0 +1,76 @@
+/* KING PERPUS — fitur.js: gender putra/putri, rekap periode, cara pasang, intro pembuat.
+   Dimuat dari index.html lewat <script src="fitur.js" defer></script> */
+(function(){
+/* === ISI LINK VIDEO TUTORIAL DI SINI (YouTube / Drive). Kosong = tampil "segera hadir" === */
+const TUTOR={masuk:"",desktop:"",android:"",ios:""};
+const GL={L:"Putra",P:"Putri"},K7=[7,8,9,10,11,12],S={m:"bulan",k:"",g:"",p:""};
+let dip=null;
+const gSel=(id,x="")=>`<select id="${id}"><option value="">Pilih</option><option value="L"${x=="L"?" selected":""}>Putra (cowok)</option><option value="P"${x=="P"?" selected":""}>Putri (cewek)</option></select>`;
+const accOf=l=>db.accounts.find(a=>a.name.toLowerCase()==String(l.name).toLowerCase()&&String(a.kelas)==String(l.kelas));
+const gOf=l=>l.g||(accOf(l)||{}).g||"";
+const gParse=s=>{s=String(s||"").trim().toLowerCase();return /^(l\b|lk|laki|cowok|putra)/.test(s)?"L":/^(p\b|pr|perempuan|cewek|putri)/.test(s)?"P":""};
+const cats=()=>[...new Set([...CATS,...db.loans.map(l=>l.cat).filter(Boolean)])];
+const gAcc=i=>`<select onchange="db.accounts[${i}].g=this.value;save()">${[["","–"],["L","Putra"],["P","Putri"]].map(([x,t])=>`<option value="${x}"${(db.accounts[i].g||"")==x?" selected":""}>${t}</option>`).join("")}</select>`;
+
+/* ---------- Gender: peminjaman & anggota ---------- */
+window.loanRows=(list,act)=>list.map(l=>[esc(l.date),esc(l.title),esc(l.name)+` <span class="mut">(${gOf(l)||"?"})</span>`,esc(l.kelas),esc(l.cat),l.ret?"Kembali "+l.ret:"Dipinjam",fine(l)?`<span class="bad">${rp(fine(l))}</span>`:"–",act&&!l.ret?`<button class="btn sm" onclick="ret(${l.id})">Kembalikan</button>`:""]);
+window.addLoan=()=>{const l={id:Date.now(),date:v("d"),title:v("t"),name:v("n"),kelas:v("k"),cat:v("c"),g:v("g"),ret:null};if(!l.date||!l.title||!l.name||!l.kelas||!l.g)return alert("Tanggal, judul, nama, gender, dan kelas wajib diisi");const a=accOf(l);if(a&&!a.g)a.g=l.g;db.loans.push(l);save();render()};
+window.sugPick=(el,a)=>{el.value=a.name;$("#k").value=String(a.kelas);if(a.g&&$("#g"))$("#g").value=a.g;$("#sg").classList.add("hide")};
+window.sug=el=>{const q=el.value.trim().toLowerCase(),b=$("#sg"),g=$("#g")?$("#g").value:"";if(!q){b.classList.add("hide");return}
+ const qc=q.replace(/\s+/g,""),sc=a=>{const n=a.name.toLowerCase(),w=n.split(/\s+/),ini=w.map(x=>x[0]).join("");return n.startsWith(q)?0:ini.startsWith(qc)?1:w.some(x=>x.startsWith(q))?2:n.includes(q)?3:9};
+ sgL=db.accounts.map(a=>[sc(a),a]).filter(x=>x[0]<9&&(!g||!x[1].g||x[1].g==g)).sort((x,y)=>x[0]-y[0]||x[1].name.localeCompare(y[1].name)).slice(0,8).map(x=>x[1]);sgI=0;
+ b.innerHTML=sgL.map((a,i)=>`<div class="si${i==0?" on":""}" data-i="${i}">${esc(a.name)} <span class="mut">· Kelas ${esc(a.kelas)}${a.g?" · "+GL[a.g]:""}</span></div>`).join("")||'<div class="si mut">Belum ada di data anggota, ketik manual</div>';
+ b.classList.remove("hide");b.onmousedown=e=>{const t=e.target.closest(".si[data-i]");if(!t)return;e.preventDefault();sugPick(el,sgL[t.dataset.i])}};
+window.addAkun=()=>{const n=v("an"),k=v("ak"),g=$("#ag")?v("ag"):"";if(!n||!k)return alert("Isi nama dan kelas");db.accounts.push({name:n,kelas:k,g});save();render()};
+window.importAnggota=()=>{let n=0;$("#bulk").value.split("\n").forEach(r=>{const m=r.trim().match(/^(.+?)[,;\t]\s*(?:kelas\s*)?(\d{1,2})\s*(?:[,;\t]\s*(\S+))?\s*$/i);if(m&&+m[2]>=7&&+m[2]<=12){const nm=m[1].trim(),g=gParse(m[3]),ex=db.accounts.find(a=>a.name.toLowerCase()==nm.toLowerCase()&&a.kelas==m[2]);if(!ex){db.accounts.push({name:nm,kelas:m[2],g});n++}else if(g&&!ex.g){ex.g=g;n++}}});save();stat("✅ "+n+" anggota diproses");render()};
+/* sebelum dikirim ke Sheets, lengkapi gender data lama dari data anggota supaya masuk tab yang benar */
+const P0=window.push;window.push=function(){db.loans.forEach(l=>{if(!l.g){const g=gOf(l);if(g)l.g=g}});return P0.apply(this,arguments)};
+
+/* ---------- Rekap periode ---------- */
+const mon=s=>{const[y,m,d]=s.split("-").map(Number),t=new Date(y,m-1,d);t.setDate(t.getDate()-(t.getDay()+6)%7);return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")};
+const pk=l=>S.m=="tahun"?l.date.slice(0,4):S.m=="bulan"?l.date.slice(0,7):mon(l.date);
+const pl=k=>{if(S.m=="tahun")return"Tahun "+k;const[y,m,d]=k.split("-").map(Number);if(S.m=="bulan")return BL[m-1]+" "+y;const e=new Date(y,m-1,d+6);return d+" "+BL[m-1].slice(0,3)+" – "+e.getDate()+" "+BL[e.getMonth()].slice(0,3)+" "+e.getFullYear()};
+const cnt=(arr,fn)=>{const m=new Map();arr.forEach(x=>{const raw=fn(x);if(!raw)return;const k=raw.toLowerCase().replace(/\s+/g," ").trim(),o=m.get(k)||{n:raw.trim().replace(/\s+/g," "),c:0};o.c++;m.set(k,o)});return[...m.values()].sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n))};
+window.kpSet=(k,x)=>{S[k]=x;if(k=="m")S.k="";render()};
+function periodV(){const ok=db.loans.filter(l=>l.date),keys=[...new Set(ok.map(pk))].sort().reverse();if(!keys.includes(S.k))S.k=keys[0]||"";
+ const L=ok.filter(l=>pk(l)==S.k&&(!S.g||gOf(l)==S.g)),B=(on,a,t)=>`<button class="btn ghost sm ${on?"on":""}" onclick="${a}">${t}</button>`;
+ const top=(rows,h)=>table(["#",h,"Jumlah"],rows.slice(0,10).map((x,i)=>[i+1,esc(x.n),x.c]));
+ const ang=K7.map(k=>[k,L.filter(l=>String(l.kelas)==String(k)).length,db.accounts.filter(a=>String(a.kelas)==String(k)&&(!S.g||a.g==S.g)).length]).filter(a=>a[1]||a[2]).sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
+ const tag=i=>ang.length>1&&ang[0][1]!=ang[ang.length-1][1]?(i==0?" ▲ paling sering":i==ang.length-1?" ▼ paling jarang":""):"";
+ const gc=x=>L.filter(l=>gOf(l)==x).length;
+ return `<div class="card"><h3>Rekap periode</h3><div class="tabs">${B(S.m=="minggu","kpSet('m','minggu')","Mingguan")}${B(S.m=="bulan","kpSet('m','bulan')","Bulanan")}${B(S.m=="tahun","kpSet('m','tahun')","Tahunan")}</div><div class="tabs">${B(!S.g,"kpSet('g','')","Semua")}${B(S.g=="L","kpSet('g','L')","Putra")}${B(S.g=="P","kpSet('g','P')","Putri")}</div>${keys.length?`<label>Periode</label><select onchange="kpSet('k',this.value)">${keys.map(k=>`<option value="${k}"${k==S.k?" selected":""}>${pl(k)}</option>`).join("")}</select>`:'<p class="mut">Belum ada data peminjaman.</p>'}</div>`+(keys.length?
+ `<div class="card"><h3>Ringkasan</h3><p><b>${L.length}</b> peminjaman · Putra ${gc("L")} · Putri ${gc("P")} · gender belum diatur ${L.length-gc("L")-gc("P")}</p></div>`+
+ `<div class="card"><h3>Peminjam terbanyak</h3>${top(cnt(L,l=>l.name+" · Kelas "+l.kelas),"Nama")}</div>`+
+ `<div class="card"><h3>Genre yang sering dibaca</h3>${top(cnt(L,l=>l.cat||"Tanpa kategori"),"Genre")}</div>`+
+ `<div class="card"><h3>Buku favorit santri</h3>${top(cnt(L,l=>l.title),"Judul")}</div>`+
+ `<div class="card"><h3>Angkatan (kelas)</h3>${table(["Kelas","Jumlah pinjam","Anggota","Ket."],ang.map((a,i)=>[a[0],a[1],a[2],tag(i)]))}<p class="mut">Kelas tanpa anggota dan tanpa pinjaman tidak ditampilkan.</p></div>`:"")}
+
+/* ---------- Cara pasang ---------- */
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;if(view=="unduh")render()});
+window.kpPlat=p=>{S.p=p;render()};
+window.kpInstall=async()=>{if(!dip)return;dip.prompt();try{await dip.userChoice}catch(e){}dip=null;render()};
+const PL=[["win","Windows","💻",["Buka aplikasi di <b>Google Chrome</b> atau <b>Microsoft Edge</b>." ,"Klik ikon pasang di ujung kanan kolom alamat, atau menu ⋮ → <i>Cast, save, and share</i> → <i>Install page as app</i>.","Klik <b>Install</b>. Aplikasi muncul di Start Menu dan desktop."]],["lin","Linux","🐧",["Buka aplikasi di <b>Chrome</b>, <b>Chromium</b>, atau <b>Edge</b>. Firefox tidak mendukung pasang aplikasi di desktop.","Klik ikon pasang di kolom alamat, atau menu ⋮ → <i>Install page as app</i>." ,"Klik <b>Install</b>. Aplikasi muncul di menu aplikasi."]],["mac","macOS","🍎",["<b>Chrome / Edge</b>: klik ikon pasang di kolom alamat → <b>Install</b>." ,"<b>Safari 17+</b>: menu <i>File</i> → <i>Add to Dock</i>." ,"Aplikasi muncul di Launchpad / Dock."]],["and","Android","🤖",["Buka aplikasi di <b>Chrome</b>." ,"Ketuk menu ⋮ → <b>Install app</b> / <b>Tambahkan ke layar utama</b>." ,"Ketuk <b>Install</b>. Ikon muncul di layar utama."]],["ios","iPhone / iPad","📱",["Buka aplikasi di <b>Safari</b> (bukan Chrome)." ,"Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas)." ,"Pilih <b>Tambah ke Layar Utama</b> → <b>Tambah</b>. "]]];
+function unduhV(a){const ua=navigator.userAgent,cur=S.p||(/Android/i.test(ua)?"and":/iPhone|iPad/i.test(ua)?"ios":/Mac/i.test(navigator.platform)?"mac":/Linux/i.test(navigator.platform)?"lin":"win"),p=PL.find(x=>x[0]==cur)||PL[0];
+ const vid=u=>{const m=String(u||"").match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/);return m?`<iframe src="https://www.youtube.com/embed/${m[1]}" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px" allowfullscreen></iframe>`:u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">▶ Tonton video</a>`:'<p class="mut">Video tutorial segera hadir.</p>'};
+ a.innerHTML=head("Cara Pasang Aplikasi","Windows · Linux · Mac · Android · iPhone")+`<div class="card" id="kpu">${dip?'<p><button class="btn" onclick="kpInstall()">⬇ Pasang sekarang</button></p>':""}<div class="tabs">${PL.map(x=>`<button class="btn ghost sm ${x[0]==cur?"on":""}" onclick="kpPlat('${x[0]}')">${x[2]} ${x[1]}</button>`).join("")}</div><h3>${p[2]} ${p[1]}</h3><ol>${p[3].map(s=>`<li>${s}</li>`).join("")}</ol></div><div class="card"><h3>🎬 Video tutorial</h3><h4>Cara masuk</h4>${vid(TUTOR.masuk)}<h4>Cara pasang di ${p[1]}</h4>${vid(cur=="and"||cur=="ios"?TUTOR[cur]:TUTOR.desktop)}</div>`}
+
+/* ---------- Penyesuaian tampilan setelah render ---------- */
+ICN.periode=ICN.rekap;
+const A0=window.adShell;window.adShell=(TB,h)=>{if(!TB.some(x=>x[0]=="periode"))TB.splice(1,0,["periode","Rekap Periode"]);if(tab=="periode")h=periodV();return A0(TB,h)};
+function post(){const a=$("#app");if(!a)return;
+ if(view=="peserta"&&tab=="pinjam"&&$("#k")&&!$("#g")){ $("#k").parentElement.insertAdjacentHTML("beforebegin",`<div><label>Gender</label>${gSel("g")}</div>`);const c=$("#c");if(c){c.setAttribute("list","kl");c.placeholder="mis. Novel, Fiqih";c.insertAdjacentHTML("afterend",`<datalist id="kl">${cats().map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`)}}
+ if(view=="admin"&&tab=="akun"&&$("#ak")&&!$("#ag")){ $("#ak").parentElement.insertAdjacentHTML("afterend",`<div><label>Gender</label>${gSel("ag")}</div>`);const t=[...a.querySelectorAll("table")].pop();if(t&&db.accounts.length)[...t.rows].forEach((r,i)=>r.lastElementChild.insertAdjacentHTML("beforebegin",i?`<td>${gAcc(i-1)}</td>`:"<th>Gender</th>"))}
+ if(view=="home"&&!$("#kpi")){const n=a.querySelector(".ann");if(n)n.insertAdjacentHTML("beforebegin",`<div class="card ann" id="kpi"><span><b>📲 Pasang aplikasi:</b> bisa dipasang di Windows, Linux, Mac, Android, dan iPhone.</span><button class="btn sm" onclick="go('unduh')">Cara pasang</button></div>`)}
+ if(view=="unduh"&&!$("#kpu"))unduhV(a)}
+const R0=window.render;window.render=function(){R0();post()};
+new MutationObserver(()=>post()).observe($("#app"),{childList:true,subtree:true});
+
+/* ---------- Intro ---------- */
+const K=document.getElementById("kx");
+if(K){const st=document.createElement("style");st.textContent=`#kx .p3{justify-content:flex-start;padding-top:calc(40px + env(safe-area-inset-top,0px))}#kx .p3>*{flex:none}#kx[data-s="3"] .p3{opacity:1;visibility:visible;transform:none}#kx[data-s="3"] .p3>*{animation:kup .8s both}#kx .mk{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;max-width:640px;margin:22px 0}#kx .mc{width:132px;padding:16px 10px;border-radius:20px;background:linear-gradient(160deg,#ffffff1c,#ffffff08);border:1px solid #ffffff2a}#kx .mc img,#kx .mc i{width:72px;height:72px;border-radius:50%;object-fit:cover;display:grid;place-items:center;margin:0 auto 8px;font-size:34px;font-style:normal;background:#ffffff14}#kx .mc b{display:block;font-size:13px}#kx .mc small{color:#b9b3e0;font-size:11px}`;document.head.appendChild(st);
+ const b=K.querySelector(".p2 .bt");if(b){b.textContent="LANJUT";b.setAttribute("onclick","kxN()")}
+ K.insertAdjacentHTML("beforeend",`<div class="pn p3"><h1>DIBUAT OLEH<b>BAGIAN LITERASI</b></h1><p class="ds">Tim Bagian Pendidikan Literasi ISWA 2027–2028 yang mengelola KING PERPUS.</p><div class="mk" id="kmk"></div><button class="bt" style="animation:none" onclick="kxGo()">MULAI MEMBACA</button><small class="ft">MADE FOR LITERASI ISWA 2027–2028</small></div>`);
+ window.kxN=()=>{const L=db.profiles||[];$("#kmk").innerHTML=L.length?L.map(p=>`<div class="mc">${p.p?`<img src="${p.p}" alt="">`:"<i>👤</i>"}<b>${esc(p.n||"Nama belum diisi")}</b><small>${esc(p.j||"")}</small></div>`).join(""):'<p class="ds">Daftar tim akan tampil di sini. Admin mengisinya lewat menu Profil Bagian.</p>';K.dataset.s="3";try{beep(1)}catch(e){}}}
+
+render();
+})();
