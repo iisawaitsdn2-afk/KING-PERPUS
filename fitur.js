@@ -62,7 +62,7 @@ function post(){const a=$("#app");if(!a)return;
  if(view=="admin"&&tab=="akun"&&$("#ak")&&!$("#ag")){ $("#ak").parentElement.insertAdjacentHTML("afterend",`<div><label>Gender</label>${gSel("ag")}</div>`);const t=[...a.querySelectorAll("table")].pop();if(t&&db.accounts.length)[...t.rows].forEach((r,i)=>r.lastElementChild.insertAdjacentHTML("beforebegin",i?`<td>${gAcc(i-1)}</td>`:"<th>Gender</th>"))}
  if(view=="home"&&!$("#kpi")){const n=a.querySelector(".ann");if(n)n.insertAdjacentHTML("beforebegin",`<div class="card ann" id="kpi"><span><b>📲 Pasang aplikasi:</b> bisa dipasang di Windows, Linux, Mac, Android, dan iPhone.</span><button class="btn sm" onclick="go('unduh')">Cara pasang</button></div>`)}
  if(view=="unduh"&&!$("#kpu"))unduhV(a)}
-const R0=window.render;window.render=function(){R0();post()};
+const R0=window.render;window.render=function(){R0();if(view=="unduh"){const a=$("#app");if(a)unduhV(a)}post()};
 new MutationObserver(()=>post()).observe($("#app"),{childList:true,subtree:true});
 
 /* ---------- Intro ---------- */
