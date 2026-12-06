@@ -3,7 +3,7 @@
 (function(){
 /* === ISI LINK VIDEO TUTORIAL DI SINI (YouTube / Drive). Kosong = tampil "segera hadir" === */
 const TUTOR={masuk:"",desktop:"",android:"",ios:""};
-const GL={L:"Putra",P:"Putri"},K7=[7,8,9,10,11,12],S={m:"bulan",k:"",g:"",p:""};
+const GL={L:"Putra",P:"Putri"},K7=[7,8,9,10,11,12],S={m:"bulan",k:"",g:"",p:"",pg:(()=>{try{return localStorage.getItem("kpg")||""}catch(e){return""}})()};
 let dip=null;
 const gSel=(id,x="")=>`<select id="${id}"><option value="">Pilih</option><option value="L"${x=="L"?" selected":""}>Putra (cowok)</option><option value="P"${x=="P"?" selected":""}>Putri (cewek)</option></select>`;
 const accOf=l=>db.accounts.find(a=>a.name.toLowerCase()==String(l.name).toLowerCase()&&String(a.kelas)==String(l.kelas));
@@ -13,7 +13,7 @@ const cats=()=>[...new Set([...CATS,...db.loans.map(l=>l.cat).filter(Boolean)])]
 const gAcc=i=>`<select onchange="db.accounts[${i}].g=this.value;save()">${[["","–"],["L","Putra"],["P","Putri"]].map(([x,t])=>`<option value="${x}"${(db.accounts[i].g||"")==x?" selected":""}>${t}</option>`).join("")}</select>`;
 
 /* ---------- Gender: peminjaman & anggota ---------- */
-window.loanRows=(list,act)=>list.map(l=>[esc(l.date),esc(l.title),esc(l.name)+` <span class="mut">(${gOf(l)||"?"})</span>`,esc(l.kelas),esc(l.cat),l.ret?"Kembali "+l.ret:"Dipinjam",fine(l)?`<span class="bad">${rp(fine(l))}</span>`:"–",act&&!l.ret?`<button class="btn sm" onclick="ret(${l.id})">Kembalikan</button>`:""]);
+window.loanRows=(list,act)=>(view=="peserta"&&S.pg?list.filter(l=>gOf(l)==S.pg):list).map(l=>[esc(l.date),esc(l.title),esc(l.name)+` <span class="mut">(${gOf(l)||"?"})</span>`,esc(l.kelas),esc(l.cat),l.ret?"Kembali "+l.ret:"Dipinjam",fine(l)?`<span class="bad">${rp(fine(l))}</span>`:"–",act&&!l.ret?`<button class="btn sm" onclick="ret(${l.id})">Kembalikan</button>`:""]);
 window.addLoan=()=>{const l={id:Date.now(),date:v("d"),title:v("t"),name:v("n"),kelas:v("k"),cat:v("c"),g:v("g"),ret:null};if(!l.date||!l.title||!l.name||!l.kelas||!l.g)return alert("Tanggal, judul, nama, gender, dan kelas wajib diisi");const a=accOf(l);if(a&&!a.g)a.g=l.g;db.loans.push(l);save();render()};
 window.sugPick=(el,a)=>{el.value=a.name;$("#k").value=String(a.kelas);if(a.g&&$("#g"))$("#g").value=a.g;$("#sg").classList.add("hide")};
 window.sug=el=>{const q=el.value.trim().toLowerCase(),b=$("#sg"),g=$("#g")?$("#g").value:"";if(!q){b.classList.add("hide");return}
@@ -57,8 +57,22 @@ function unduhV(a){const ua=navigator.userAgent,cur=S.p||(/Android/i.test(ua)?"a
 /* ---------- Penyesuaian tampilan setelah render ---------- */
 ICN.periode=ICN.rekap;
 const A0=window.adShell;window.adShell=(TB,h)=>{if(!TB.some(x=>x[0]=="periode"))TB.splice(1,0,["periode","Rekap Periode"]);if(tab=="periode")h=periodV();return A0(TB,h)};
+/* ---------- Peserta: Putra (cowok) dan Putri (cewek) dipisah ---------- */
+window.kpPg=x=>{S.pg=x;try{localStorage.setItem("kpg",x)}catch(e){}render()};
+const pgBtn=(x,t)=>`<button class="btn ghost sm ${S.pg==x?"on":""}" onclick="kpPg('${x}')">${t}</button>`;
+function pesertaG(a){
+ if(view!="peserta"||!["pinjam","denda","akun"].includes(tab)||$("#kpg"))return;
+ const cards=[...a.querySelectorAll(".card")];if(!cards.length)return;
+ if(!S.pg){cards.forEach(c=>c.remove());a.insertAdjacentHTML("beforeend",`<div class="card" id="kpg"><h3>Pilih dulu</h3><p class="mut">Data Putra (cowok) dan Putri (cewek) dipisah. Pilih salah satu untuk melihat dan mencatat datanya.</p><div class="tabs">${pgBtn("L","👦 Putra (cowok)")}${pgBtn("P","👧 Putri (cewek)")}</div></div>`);return}
+ const GN=GL[S.pg],h3=c=>c.querySelector("h3"),find=re=>cards.find(c=>h3(c)&&re.test(h3(c).textContent));
+ cards[0].insertAdjacentHTML("beforebegin",`<div class="card" id="kpg"><div class="tabs">${pgBtn("L","👦 Putra")}${pgBtn("P","👧 Putri")}</div></div>`);
+ if(tab=="pinjam"){
+  const k=$("#k");if(k&&!$("#g")){k.parentElement.insertAdjacentHTML("beforeend",`<input type="hidden" id="g" value="${S.pg}">`);const c=$("#c");if(c){c.setAttribute("list","kl");c.placeholder="mis. Novel, Fiqih";c.insertAdjacentHTML("afterend",`<datalist id="kl">${cats().map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`)}}
+  cards.forEach(c=>{const t=h3(c);if(t&&/^(Catat peminjaman|Daftar peminjaman)$/.test(t.textContent))t.textContent+=" "+GN})}
+ if(tab=="denda"){const c=find(/^Denda/);if(c){const r=db.loans.filter(l=>fine(l)&&gOf(l)==S.pg);c.innerHTML=`<h3>Denda ${GN}</h3>${table(["Peminjam","Judul","Status","Denda"],r.map(l=>[esc(l.name),esc(l.title),l.ret?"Sudah kembali":"Belum kembali",`<span class="bad">${rp(fine(l))}</span>`]))}<p><b>Total: ${rp(r.reduce((s,l)=>s+fine(l),0))}</b></p>`}}
+ if(tab=="akun"){const c=find(/^Akun peserta/);if(c)c.innerHTML=`<h3>Anggota ${GN}</h3>${table(["Nama","Kelas"],db.accounts.filter(x=>x.g==S.pg).map(x=>[esc(x.name),esc(x.kelas)]))}<p class="mut">Akun dibuat oleh admin. Anggota yang gendernya belum diatur tidak tampil di sini.</p>`}}
 function post(){const a=$("#app");if(!a)return;
- if(view=="peserta"&&tab=="pinjam"&&$("#k")&&!$("#g")){ $("#k").parentElement.insertAdjacentHTML("beforebegin",`<div><label>Gender</label>${gSel("g")}</div>`);const c=$("#c");if(c){c.setAttribute("list","kl");c.placeholder="mis. Novel, Fiqih";c.insertAdjacentHTML("afterend",`<datalist id="kl">${cats().map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`)}}
+ pesertaG(a);
  if(view=="admin"&&tab=="akun"&&$("#ak")&&!$("#ag")){ $("#ak").parentElement.insertAdjacentHTML("afterend",`<div><label>Gender</label>${gSel("ag")}</div>`);const t=[...a.querySelectorAll("table")].pop();if(t&&db.accounts.length)[...t.rows].forEach((r,i)=>r.lastElementChild.insertAdjacentHTML("beforebegin",i?`<td>${gAcc(i-1)}</td>`:"<th>Gender</th>"))}
  if(view=="home"&&!$("#kpi")){const n=a.querySelector(".ann");if(n)n.insertAdjacentHTML("beforebegin",`<div class="card ann" id="kpi"><span><b>📲 Pasang aplikasi:</b> bisa dipasang di Windows, Linux, Mac, Android, dan iPhone.</span><button class="btn sm" onclick="go('unduh')">Cara pasang</button></div>`)}
  if(view=="unduh"&&!$("#kpu"))unduhV(a)}
