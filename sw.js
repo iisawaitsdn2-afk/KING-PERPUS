@@ -1,14 +1,17 @@
 // Service worker KING PERPUS — cache app shell, data tetap lewat Google Sheets/localStorage.
-const VERSION = "kp-v3";
+const VERSION = "kp-v4";
 const SHELL = [
   "./",
   "./index.html",
+  "./fitur.js",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
   "./maskable-512.png",
   "./apple-touch-icon.png",
-  "./favicon-32.png"
+  "./favicon-32.png",
+  "./favicon-48.png",
+  "./favicon.ico"
 ];
 
 self.addEventListener("install", (e) => {
@@ -52,3 +55,13 @@ self.addEventListener("fetch", (e) => {
         .then((r) => { const copy = r.clone(); caches.open(VERSION).then((c) => c.put("./index.html", copy)); return r; })
         .catch(() => caches.match("./index.html"))
     );
+    return;
+  }
+
+  // File statis (fitur.js, ikon, manifest): network-first, fallback ke cache saat offline.
+  e.respondWith(
+    fetch(req)
+      .then((r) => { if (r.ok) { const copy = r.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); } return r; })
+      .catch(() => caches.match(req))
+  );
+});
