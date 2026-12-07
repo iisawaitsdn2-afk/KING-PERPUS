@@ -166,5 +166,48 @@ window.lpCta=()=>{if(dip)return kpInstall();S.lp=osNow();const e=$("#lpp");if(e)
 if(!seen()||location.hash=="#tentang")lpOpen();
 })();
 
+/* ---------- Pilih Putra / Putri: tiap sisi punya Google Sheets sendiri ---------- */
+const AV={
+L:`<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" style="flex:none;border-radius:50%;overflow:hidden"><circle cx="32" cy="32" r="32" fill="#1e2f5c"/><path d="M10 64c0-13 10-20 22-20s22 7 22 20z" fill="#fff"/><path d="M26 44l6 7 6-7" fill="none" stroke="#c9d3ee" stroke-width="2" stroke-linejoin="round"/><rect x="28" y="36" width="8" height="9" rx="3" fill="#e8b98c"/><circle cx="32" cy="29" r="11" fill="#f1c9a0"/><path d="M21 26c0-9 5-13 11-13s11 4 11 13z" fill="#14161f"/><rect x="21" y="24" width="22" height="2.5" fill="#f5c542"/><circle cx="28" cy="31" r="1.3" fill="#2a2430"/><circle cx="36" cy="31" r="1.3" fill="#2a2430"/><path d="M28.5 35c2 1.8 5 1.8 7 0" fill="none" stroke="#a5654a" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+P:`<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" style="flex:none;border-radius:50%;overflow:hidden"><circle cx="32" cy="32" r="32" fill="#5c1e41"/><path d="M8 64c0-14 10-22 24-22s24 8 24 22z" fill="#e0568a"/><ellipse cx="32" cy="31" rx="16" ry="19" fill="#ff9cc7"/><ellipse cx="32" cy="33" rx="10" ry="12" fill="#f1c9a0"/><path d="M22.5 29C23 22 27 20.5 32 20.5S41 22 41.5 29C38 25.5 35 24.5 32 24.5S26 25.5 22.5 29z" fill="#ff9cc7"/><circle cx="28.5" cy="33" r="1.3" fill="#2a2430"/><circle cx="35.5" cy="33" r="1.3" fill="#2a2430"/><path d="M29 38c2 1.8 4 1.8 6 0" fill="none" stroke="#a5654a" stroke-width="1.4" stroke-linecap="round"/></svg>`};
+const avs=(g,n)=>AV[g].replace(/width="64" height="64"/,`width="${n}" height="${n}"`);
+db.urls=db.urls||{L:db.url||"",P:""};
+const setSide=g=>{S.pg=g;try{localStorage.setItem("kpg",g)}catch(e){}db.urls=db.urls||{L:"",P:""};db.url=db.urls[g]||"";lsave()};
+if(S.pg)db.url=(db.urls[S.pg]||"");
+const sideData=g=>({loans:db.loans.filter(l=>(gOf(l)||"L")==g),accounts:db.accounts.filter(x=>(x.g||"L")==g),books:db.books,profiles:db.profiles,att:db.att,pins:db.pins});
+function pushSide(g){const u=(db.urls||{})[g];if(!u)return Promise.resolve();return fetch(u,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"save",data:sideData(g)})}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||"Gagal menyimpan")})}
+window.push=()=>{const gs=["L","P"].filter(g=>(db.urls||{})[g]);if(!gs.length)return;stat("⏳ Menyimpan ke Sheets…");Promise.all(gs.map(pushSide)).then(()=>stat("✅ Tersambung ke Google Sheets "+gs.map(g=>GL[g]).join(" & "))).catch(e=>stat("⚠️ "+(e.message||"Gagal terhubung ke Sheets")))};
+window.toSheet=()=>{if(!db.urls||!(db.urls.L||db.urls.P))return;clearTimeout(tmr);tmr=setTimeout(push,700)};
+window.fromSheet=cb=>{const gs=["L","P"].filter(g=>(db.urls||{})[g]);if(!gs.length){stat("💾 Mode lokal · Sheets belum disambungkan");return cb&&cb()}stat("⏳ Menyambung ke Sheets…");
+ Promise.all(gs.map(g=>fetch(db.urls[g]+"?action=load").then(r=>r.json()).then(j=>({g,j})))).then(R=>{let ok=0;R.forEach(({g,j})=>{if(!j.ok)return;const D=j.data||{},has=["loans","accounts"].some(k=>(D[k]||[]).length);ok++;
+   if(has){db.loans=db.loans.filter(l=>(gOf(l)||"L")!=g).concat((D.loans||[]).map(l=>({...l,g})));db.accounts=db.accounts.filter(x=>(x.g||"L")!=g).concat((D.accounts||[]).map(x=>({...x,g})));
+    ["books","profiles","att"].forEach(k=>{if((D[k]||[]).length&&(g==S.pg||!db[k].length))db[k]=D[k]});if(D.pins&&g==S.pg)db.pins=D.pins}});
+  lsave();if(ok)stat("✅ Tersambung ke Google Sheets");else stat("⚠️ Sheets menolak. Cek URL dan izin akses.");const need=gs.filter(g=>!R.find(r=>r.g==g&&r.j.ok&&["loans","accounts"].some(k=>(r.j.data[k]||[]).length)));if(need.length)Promise.all(need.map(pushSide)).catch(()=>{})}).catch(()=>stat("⚠️ Gagal terhubung ke Sheets")).finally(()=>cb&&cb())};
+window.saveUrl=()=>{db.urls={L:v("wurlL"),P:v("wurlP")};db.url=db.urls[S.pg]||"";lsave();if(db.urls.L||db.urls.P)push();else stat("💾 Mode lokal · Sheets belum disambungkan")};
+window.setV=()=>{const u=db.urls||{};return `<div class="card"><h3>PIN akses</h3><div class="grid">${["peserta","admin","presensi"].map(r=>`<div><label>PIN ${NM[r]}</label><input id="pin_${r}" value="${esc(db.pins[r])}"></div>`).join("")}</div><p><button class="btn" onclick="savePins()">Simpan PIN</button></p></div><div class="card"><h3>Koneksi Google Sheets</h3><p class="mut">Putra dan Putri memakai spreadsheet masing-masing. Buat dua spreadsheet, pasang Code.gs di masing-masing, lalu tempel URL /exec-nya.</p><label>${avs("L",20).replace('style="','style="vertical-align:middle;margin-right:6px;')} URL Sheets Putra (berakhiran /exec)</label><input id="wurlL" value="${esc(u.L||"")}" placeholder="https://script.google.com/macros/s/.../exec"><label>${avs("P",20).replace('style="','style="vertical-align:middle;margin-right:6px;')} URL Sheets Putri (berakhiran /exec)</label><input id="wurlP" value="${esc(u.P||"")}" placeholder="https://script.google.com/macros/s/.../exec"><p><button class="btn" onclick="saveUrl()">Simpan &amp; sambungkan</button> <button class="btn ghost" onclick="fromSheet(render)">Muat dari Sheets</button></p></div>`};
+window.kpPg=x=>{setSide(x);render();if(db.url)fromSheet(render)};
+const PCSS=`#kpick{position:fixed;inset:0;z-index:2147482000;overflow-y:auto;display:flex;flex-direction:column;padding:22px;background:linear-gradient(165deg,#0b0a1a 0%,#1b1546 55%,#2d2080 100%);color:#f4f2ff;font-family:Poppins,Inter,system-ui,sans-serif}
+#kpick .in{width:100%;max-width:460px;margin:auto}#kpick .hd{display:flex;align-items:center;gap:10px}#kpick .hd img{width:32px;height:32px;border-radius:9px}#kpick .hd b{font-size:13px;line-height:1.2;flex:1}
+#kpick h2{margin:48px 0 0;font-size:32px;line-height:1.15;font-weight:800;letter-spacing:-.5px}#kpick p{margin:12px 0 0;font-size:14px;line-height:1.55;color:#cfc8ff}
+#kpick .ch{display:flex;flex-direction:column;gap:16px;margin-top:34px}
+#kpick .ch button{width:100%;display:flex;align-items:center;gap:16px;text-align:left;padding:20px;border:2px solid;border-radius:22px;background:#15142b;color:#f4f2ff;font:inherit;min-height:44px;cursor:pointer}
+#kpick .ch button:hover,#kpick .ch button:focus-visible{background:#1d1b3d;outline:0}
+#kpick .ch .L{border-color:#7fb0ff}#kpick .ch .P{border-color:#ff9cc7}
+#kpick .ch b{display:block;font-size:22px;font-weight:700}#kpick .ch small{font-size:13px;color:#aaa5d8}#kpick .ch .t{flex:1}
+#kpick .ft{margin-top:26px;font-size:12.5px;line-height:1.55;color:#aaa5d8;text-align:center}
+#kside{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}#kside .sp{display:flex;align-items:center;gap:8px;border:2px solid;border-radius:999px;padding:4px 14px 4px 5px;font-weight:700;font-size:13px;background:#15142b;color:#f4f2ff}
+#kside .sp.L{border-color:#7fb0ff}#kside .sp.P{border-color:#ff9cc7}`;
+{const st=document.createElement("style");st.textContent=PCSS;document.head.appendChild(st)}
+function pickOpen(){if($("#kpick")||$("#kx")||$("#lp")||S.pg)return pickShow();const e=document.createElement("div");e.id="kpick";e.setAttribute("role","dialog");e.setAttribute("aria-label","Pilih Putra atau Putri");
+ e.innerHTML=`<div class="in"><div class="hd"><img src="icon-192.png" alt=""><b>Pinjam Buku<br>untuk Santri</b></div><h2>Masuk sebagai siapa?</h2><p>Data Putra dan Putri dipisah. Masing-masing punya Google Spreadsheet sendiri.</p><div class="ch"><button class="L" onclick="kpPick('L')">${AV.L}<span class="t"><b>Putra</b><small>Cowok · data dan Sheets Putra</small></span>›</button><button class="P" onclick="kpPick('P')">${AV.P}<span class="t"><b>Putri</b><small>Cewek · data dan Sheets Putri</small></span>›</button></div><p class="ft">Pilihan diingat di perangkat ini. Bisa diganti lewat tombol Ganti di dalam aplikasi.</p></div>`;document.body.appendChild(e);document.body.style.overflow="hidden"}
+function pickShow(){}
+window.kpPick=g=>{setSide(g);const e=$("#kpick");if(e)e.remove();document.body.style.overflow="";render();if(db.url)fromSheet(render)};
+window.kpGanti=()=>{S.pg="";try{localStorage.removeItem("kpg")}catch(e){}pickOpen2()};
+function pickOpen2(){const e=$("#kpick");if(e)e.remove();const g=S.pg;S.pg="";pickOpen();S.pg=g||""}
+const kg0=window.kxGo;window.kxGo=function(){kg0.apply(this,arguments);setTimeout(()=>{if(!S.pg&&!$("#lp"))pickOpen()},800)};
+const lc0=window.lpClose;window.lpClose=function(){lc0();if(!S.pg&&!$("#kx"))pickOpen()};
+function sideBar(){const a=$("#app");if(!a||!S.pg||$("#kside"))return;a.insertAdjacentHTML("afterbegin",`<div id="kside"><span class="sp ${S.pg}">${avs(S.pg,26)}${GL[S.pg]}</span><button class="btn ghost sm" onclick="kpGanti()">Ganti</button><button class="btn ghost sm" onclick="go('profil')">Profil pembuat</button></div>`)}
+new MutationObserver(sideBar).observe($("#app"),{childList:true,subtree:true});
+
 render();
 })();
