@@ -1,5 +1,5 @@
 // Service worker KING PERPUS — cache app shell, data tetap lewat Google Sheets/localStorage.
-const VERSION = "kp-v6";
+const VERSION = "kp-v7";
 const SHELL = [
   "./",
   "./index.html",
