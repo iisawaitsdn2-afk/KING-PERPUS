@@ -1,10 +1,12 @@
-/* KING PERPUS — fitur.js: gender putra/putri, rekap periode, cara pasang, intro pembuat.
+/* Pinjam Buku untuk Santri — fitur.js: gender putra/putri, rekap periode, cara pasang, intro pembuat.
    Dimuat dari index.html lewat <script src="fitur.js" defer></script> */
 (function(){
 /* === LINK VIDEO TUTORIAL: file .mp4 di folder video/ atau link YouTube / Drive. Kosong = tampil "segera hadir" === */
 const TUTOR={masuk:"video/masuk.mp4",desktop:"video/desktop.mp4",android:"video/android.mp4",ios:"video/ios.mp4"};
 const GL={L:"Putra",P:"Putri"},K7=[7,8,9,10,11,12],S={m:"bulan",k:"",g:"",p:"",pg:(()=>{try{return localStorage.getItem("kpg")||""}catch(e){return""}})()};
 let dip=null;
+const vid=u=>{const m=String(u||"").match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/);return m?`<iframe src="https://www.youtube.com/embed/${m[1]}" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px" allowfullscreen></iframe>`:/\.mp4(\?|$)/i.test(u||"")?`<video controls playsinline preload="metadata" src="${esc(u)}" style="width:100%;aspect-ratio:16/9;border-radius:12px;background:#000"></video>`:u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">▶ Tonton video</a>`:'<p class="mut">Video tutorial segera hadir.</p>'};
+const osNow=()=>{const ua=navigator.userAgent;return /Android/i.test(ua)?"and":/iPhone|iPad/i.test(ua)?"ios":/Mac/i.test(navigator.platform)?"mac":/Linux/i.test(navigator.platform)?"lin":"win"};
 const gSel=(id,x="")=>`<select id="${id}"><option value="">Pilih</option><option value="L"${x=="L"?" selected":""}>Putra (cowok)</option><option value="P"${x=="P"?" selected":""}>Putri (cewek)</option></select>`;
 const accOf=l=>db.accounts.find(a=>a.name.toLowerCase()==String(l.name).toLowerCase()&&String(a.kelas)==String(l.kelas));
 const gOf=l=>l.g||(accOf(l)||{}).g||"";
@@ -51,7 +53,6 @@ window.kpPlat=p=>{S.p=p;render()};
 window.kpInstall=async()=>{if(!dip)return;dip.prompt();try{await dip.userChoice}catch(e){}dip=null;render()};
 const PL=[["win","Windows","💻",["Buka aplikasi di <b>Google Chrome</b> atau <b>Microsoft Edge</b>." ,"Klik ikon pasang di ujung kanan kolom alamat, atau menu ⋮ → <i>Cast, save, and share</i> → <i>Install page as app</i>.","Klik <b>Install</b>. Aplikasi muncul di Start Menu dan desktop."]],["lin","Linux","🐧",["Buka aplikasi di <b>Chrome</b>, <b>Chromium</b>, atau <b>Edge</b>. Firefox tidak mendukung pasang aplikasi di desktop.","Klik ikon pasang di kolom alamat, atau menu ⋮ → <i>Install page as app</i>." ,"Klik <b>Install</b>. Aplikasi muncul di menu aplikasi."]],["mac","macOS","🍎",["<b>Chrome / Edge</b>: klik ikon pasang di kolom alamat → <b>Install</b>." ,"<b>Safari 17+</b>: menu <i>File</i> → <i>Add to Dock</i>." ,"Aplikasi muncul di Launchpad / Dock."]],["and","Android","🤖",["Buka aplikasi di <b>Chrome</b>." ,"Ketuk menu ⋮ → <b>Install app</b> / <b>Tambahkan ke layar utama</b>." ,"Ketuk <b>Install</b>. Ikon muncul di layar utama."]],["ios","iPhone / iPad","📱",["Buka aplikasi di <b>Safari</b> (bukan Chrome)." ,"Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas)." ,"Pilih <b>Tambah ke Layar Utama</b> → <b>Tambah</b>. "]]];
 function unduhV(a){const ua=navigator.userAgent,cur=S.p||(/Android/i.test(ua)?"and":/iPhone|iPad/i.test(ua)?"ios":/Mac/i.test(navigator.platform)?"mac":/Linux/i.test(navigator.platform)?"lin":"win"),p=PL.find(x=>x[0]==cur)||PL[0];
- const vid=u=>{const m=String(u||"").match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/);return m?`<iframe src="https://www.youtube.com/embed/${m[1]}" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px" allowfullscreen></iframe>`:/\.mp4(\?|$)/i.test(u||"")?`<video controls playsinline preload="metadata" src="${esc(u)}" style="width:100%;aspect-ratio:16/9;border-radius:12px;background:#000"></video>`:u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">▶ Tonton video</a>`:'<p class="mut">Video tutorial segera hadir.</p>'};
  a.innerHTML=head("Cara Pasang Aplikasi","Windows · Linux · Mac · Android · iPhone")+`<div class="card" id="kpu">${dip?'<p><button class="btn" onclick="kpInstall()">⬇ Pasang sekarang</button></p>':""}<div class="tabs">${PL.map(x=>`<button class="btn ghost sm ${x[0]==cur?"on":""}" onclick="kpPlat('${x[0]}')">${x[2]} ${x[1]}</button>`).join("")}</div><h3>${p[2]} ${p[1]}</h3><ol>${p[3].map(s=>`<li>${s}</li>`).join("")}</ol></div><div class="card"><h3>🎬 Video tutorial</h3><h4>Cara masuk</h4>${vid(TUTOR.masuk)}<h4>Cara pasang di ${p[1]}</h4>${vid(cur=="and"?TUTOR.android:cur=="ios"?TUTOR.ios:TUTOR.desktop)}</div>`}
 
 /* ---------- Penyesuaian tampilan setelah render ---------- */
@@ -74,7 +75,7 @@ function pesertaG(a){
 function post(){const a=$("#app");if(!a)return;
  pesertaG(a);
  if(view=="admin"&&tab=="akun"&&$("#ak")&&!$("#ag")){ $("#ak").parentElement.insertAdjacentHTML("afterend",`<div><label>Gender</label>${gSel("ag")}</div>`);const t=[...a.querySelectorAll("table")].pop();if(t&&db.accounts.length)[...t.rows].forEach((r,i)=>r.lastElementChild.insertAdjacentHTML("beforebegin",i?`<td>${gAcc(i-1)}</td>`:"<th>Gender</th>"))}
- if(view=="home"&&!$("#kpi")){const n=a.querySelector(".ann");if(n)n.insertAdjacentHTML("beforebegin",`<div class="card ann" id="kpi"><span><b>📲 Pasang aplikasi:</b> bisa dipasang di Windows, Linux, Mac, Android, dan iPhone.</span><button class="btn sm" onclick="go('unduh')">Cara pasang</button></div>`)}
+ if(view=="home"&&!$("#kpi")){const n=a.querySelector(".ann");if(n)n.insertAdjacentHTML("beforebegin",`<div class="card ann" id="kpi"><span><b>📲 Pasang aplikasi:</b> bisa dipasang di Windows, Linux, Mac, Android, dan iPhone.</span><button class="btn sm" onclick="go('unduh')">Cara pasang</button> <button class="btn sm ghost" onclick="lpOpen()">Tentang</button></div>`)}
  if(view=="unduh"&&!$("#kpu"))unduhV(a)}
 const R0=window.render;window.render=function(){R0();if(view=="unduh"){const a=$("#app");if(a)unduhV(a)}post()};
 new MutationObserver(()=>post()).observe($("#app"),{childList:true,subtree:true});
@@ -83,8 +84,87 @@ new MutationObserver(()=>post()).observe($("#app"),{childList:true,subtree:true}
 const K=document.getElementById("kx");
 if(K){const st=document.createElement("style");st.textContent=`#kx .p3{justify-content:flex-start;padding-top:calc(40px + env(safe-area-inset-top,0px))}#kx .p3>*{flex:none}#kx[data-s="3"] .p3{opacity:1;visibility:visible;transform:none}#kx[data-s="3"] .p3>*{animation:kup .8s both}#kx .mk{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;max-width:640px;margin:22px 0}#kx .mc{width:132px;padding:16px 10px;border-radius:20px;background:linear-gradient(160deg,#ffffff1c,#ffffff08);border:1px solid #ffffff2a}#kx .mc img,#kx .mc i{width:72px;height:72px;border-radius:50%;object-fit:cover;display:grid;place-items:center;margin:0 auto 8px;font-size:34px;font-style:normal;background:#ffffff14}#kx .mc b{display:block;font-size:13px}#kx .mc small{color:#b9b3e0;font-size:11px}`;document.head.appendChild(st);
  const b=K.querySelector(".p2 .bt");if(b){b.textContent="LANJUT";b.setAttribute("onclick","kxN()")}
- K.insertAdjacentHTML("beforeend",`<div class="pn p3"><h1>DIBUAT OLEH<b>BAGIAN LITERASI</b></h1><p class="ds">Tim Bagian Pendidikan Literasi ISWA 2027–2028 yang mengelola KING PERPUS.</p><div class="mk" id="kmk"></div><button class="bt" style="animation:none" onclick="kxGo()">MULAI MEMBACA</button><small class="ft">MADE FOR LITERASI ISWA 2027–2028</small></div>`);
+ K.insertAdjacentHTML("beforeend",`<div class="pn p3"><h1>DIBUAT OLEH<b>BAGIAN LITERASI</b></h1><p class="ds">Tim Bagian Pendidikan Literasi ISWA 2027–2028 yang mengelola Pinjam Buku untuk Santri.</p><div class="mk" id="kmk"></div><button class="bt" style="animation:none" onclick="kxGo()">MULAI MEMBACA</button><small class="ft">MADE FOR LITERASI ISWA 2027–2028</small></div>`);
  window.kxN=()=>{const L=db.profiles||[];$("#kmk").innerHTML=L.length?L.map(p=>`<div class="mc">${p.p?`<img src="${p.p}" alt="">`:"<i>👤</i>"}<b>${esc(p.n||"Nama belum diisi")}</b><small>${esc(p.j||"")}</small></div>`).join(""):'<p class="ds">Daftar tim akan tampil di sini. Admin mengisinya lewat menu Profil Bagian.</p>';K.dataset.s="3";try{beep(1)}catch(e){}}}
+
+
+/* ---------- Landing: pengenalan web (tampil di kunjungan pertama, bisa dibuka lagi lewat tombol Tentang) ---------- */
+(function(){
+const LPK="kplp",OSN={win:"Windows",lin:"Linux",mac:"macOS",and:"Android",ios:"iPhone / iPad"};
+const seen=()=>{try{return localStorage.getItem(LPK)=="1"}catch(e){return false}};
+const css=`#lp{--bg:#0b0a1a;--fg:#f4f2ff;--mu:#aaa5d8;--cd:#15142b;--bd:#2b2951;--ac:#f5c542;--ac2:#8b7bff;position:fixed;inset:0;z-index:2147483000;overflow-y:auto;background:var(--bg);color:var(--fg);font-family:Poppins,Inter,system-ui,sans-serif;line-height:1.55;scroll-behavior:smooth}
+#lp.lt{--bg:#f7f6ff;--fg:#17153a;--mu:#5d5a86;--cd:#fff;--bd:#e0def4}
+#lp *{box-sizing:border-box}#lp a{color:inherit}
+#lp .lw{max-width:1120px;margin:0 auto;padding:0 20px}
+#lp header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
+#lp header .lw{display:flex;align-items:center;gap:18px;height:64px}
+#lp .lb{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.5px;cursor:pointer;background:none;border:0;color:inherit;font:inherit;font-weight:800}
+#lp .lb img{width:30px;height:30px;border-radius:8px}
+#lp nav{display:flex;gap:6px;margin:0 auto}
+#lp nav button{background:none;border:0;color:var(--mu);font:inherit;font-size:14px;padding:8px 12px;border-radius:999px;cursor:pointer}
+#lp nav button:hover{color:var(--fg);background:var(--cd)}
+#lp .lbt{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700;font-size:15px;border-radius:999px;padding:11px 22px;cursor:pointer;border:1px solid var(--bd);background:var(--cd);color:var(--fg);text-decoration:none}
+#lp .lbt.p{background:var(--ac);border-color:var(--ac);color:#1b1546}
+#lp .lic{width:40px;height:40px;border-radius:50%;padding:0;justify-content:center}
+#lp .lhero{text-align:center;padding:72px 0 48px;background:radial-gradient(60% 50% at 50% 0,#6d3fd144,transparent)}
+#lp .lhero .lg{width:96px;height:96px;border-radius:24px;box-shadow:0 0 60px #8b7bff66;margin-bottom:28px}
+#lp h1{font-size:clamp(40px,8vw,82px);line-height:1.05;font-weight:800;letter-spacing:-1.5px}
+#lp h1 em{font-style:normal;color:var(--ac)}#lp.lt h1 em{color:#c98a00}
+#lp .lsub{font-size:clamp(17px,2.4vw,22px);color:var(--mu);max-width:680px;margin:22px auto 30px}
+#lp .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+#lp .bdg{display:flex;gap:10px 26px;justify-content:center;flex-wrap:wrap;margin-top:30px;color:var(--mu);font-size:14px}
+#lp .dev{max-width:720px;margin:48px auto 0;background:var(--cd);border:1px solid var(--bd);border-radius:22px;padding:20px;text-align:left;box-shadow:0 30px 80px #0006}
+#lp .dev .pl{display:flex;gap:8px;margin-bottom:14px}#lp .dev .pl span{padding:6px 14px;border-radius:999px;border:1px solid var(--bd);font-size:13px;color:var(--mu)}#lp .dev .pl span.on{background:var(--ac2);border-color:var(--ac2);color:#fff}
+#lp .lbars{display:flex;align-items:flex-end;gap:10px;height:130px;padding:10px 4px;border-bottom:1px solid var(--bd)}
+#lp .lbars i{flex:1;border-radius:8px 8px 0 0;background:linear-gradient(var(--ac2),#e0568a)}
+#lp .rw{display:flex;justify-content:space-between;padding:10px 4px;font-size:14px;border-bottom:1px solid var(--bd);color:var(--mu)}#lp .rw b{color:var(--fg)}
+#lp section{padding:64px 0}
+#lp h2{font-size:clamp(28px,4.5vw,42px);line-height:1.15;font-weight:800;text-align:center;margin-bottom:10px}
+#lp .lead{text-align:center;color:var(--mu);max-width:620px;margin:0 auto 38px}
+#lp .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+#lp .lcd{background:var(--cd);border:1px solid var(--bd);border-radius:20px;padding:24px}
+#lp .lcd .ln{width:40px;height:40px;border-radius:12px;background:var(--ac2);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+#lp .lcd .e{font-size:30px;margin-bottom:10px}
+#lp .lcd h3{font-size:18px;margin-bottom:6px}#lp .lcd p{color:var(--mu);font-size:15px}
+#lp .tb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:24px}
+#lp .tb button{font:inherit;font-weight:600;font-size:14px;padding:9px 16px;border-radius:999px;border:1px solid var(--bd);background:var(--cd);color:var(--fg);cursor:pointer}
+#lp .tb button.on{background:var(--ac);border-color:var(--ac);color:#1b1546}
+#lp .lgd{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;background:var(--cd);border:1px solid var(--bd);border-radius:22px;padding:28px}
+#lp .lgd h3{font-size:22px;margin-bottom:12px}#lp .lgd ol{padding-left:20px;color:var(--mu)}#lp .lgd li{margin-bottom:10px}#lp .lgd li b,#lp .lgd li i{color:var(--fg)}
+#lp .team{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+#lp .tm{width:170px;text-align:center;background:var(--cd);border:1px solid var(--bd);border-radius:20px;padding:18px 10px}
+#lp .tm img,#lp .tm i{width:76px;height:76px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;background:var(--bd);font-size:34px;font-style:normal}
+#lp .tm small{color:var(--mu)}
+#lp details{background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:16px 20px;margin-bottom:10px;max-width:760px;margin-left:auto;margin-right:auto}
+#lp summary{cursor:pointer;font-weight:700}#lp details p{color:var(--mu);margin-top:10px}
+#lp footer{border-top:1px solid var(--bd);padding:30px 0 50px;text-align:center;color:var(--mu);font-size:14px}#lp footer .lbt{margin-top:16px}
+@media(max-width:860px){#lp nav{display:none}#lp header .lw{justify-content:space-between}#lp .lgd{grid-template-columns:1fr}#lp .lhero{padding-top:44px}}
+@media(max-width:520px){#lp .lb{white-space:normal;text-align:left;line-height:1.15;font-size:12px;gap:8px}#lp .lb span{max-width:112px}#lp header .lbt{white-space:nowrap;padding:9px 14px;font-size:13px}#lp header .lic{width:36px;height:36px;padding:0}#lp header .lw{gap:8px}#lp .lcd,#lp .lgd{padding:18px}}`;
+const FT=[["👦👧","Putra dan Putri terpisah","Peminjaman dan anggota dicatat per gender, dan masuk ke tab Google Sheets yang berbeda."],["🧾","Denda otomatis","Masa pinjam 7 hari. Denda Rp1.000 per hari dihitung sendiri oleh aplikasi."],["📊","Rekap periode","Mingguan, bulanan, tahunan: peminjam terbanyak, genre, buku favorit, dan angkatan."],["🕒","Presensi penjaga","Absen masuk dan pulang penjaga perpustakaan."],["📲","Bisa dipasang","Windows, Linux, macOS, Android, dan iPhone, tanpa toko aplikasi."],["🗂️","Google Sheets","Data bisa disambungkan ke Google Sheets agar tersimpan permanen dan dipakai bersama."]];
+const FQ=[["Apa itu Pinjam Buku untuk Santri?","Aplikasi web untuk mencatat peminjaman buku, memantau denda, mengelola anggota, dan presensi penjaga, dibuat oleh Bagian Pendidikan Literasi ISWA 2027–2028."],["Apakah perlu membuat akun?","Tidak. Peserta dan admin masuk memakai PIN yang diberikan oleh admin."],["Apakah data cowok dan cewek dipisah?","Ya. Peserta memilih Putra atau Putri dulu, dan data masuk ke daftar serta tab Google Sheets masing-masing."],["Apakah bisa dipakai tanpa internet?","Setelah dipasang, halaman aplikasi tetap bisa dibuka. Menyimpan ke Google Sheets tetap butuh internet."],["Lupa PIN?","Tanyakan ke admin Bagian Literasi. Admin bisa mengganti PIN dari menu Admin."]];
+const grid=(a,f)=>a.map(f).join("");
+function pasang(){const cur=S.lp||osNow(),p=PL.find(x=>x[0]==cur)||PL[0];
+ return `<div class="tb">${PL.map(x=>`<button class="${x[0]==cur?"on":""}" onclick="lpPlat('${x[0]}')">${x[2]} ${x[1]}</button>`).join("")}</div><div class="lgd"><div><h3>${p[2]} ${p[1]}</h3><ol>${p[3].map(s=>`<li>${s}</li>`).join("")}</ol>${dip?'<p><button class="lbt p" onclick="kpInstall()">⬇ Pasang sekarang</button></p>':""}</div><div>${vid(cur=="and"?TUTOR.android:cur=="ios"?TUTOR.ios:TUTOR.desktop)}</div></div>`}
+function html(){const os=osNow(),tim=db.profiles||[];
+ return `<style>${css}</style><header><div class="lw"><button class="lb" onclick="lpGo('lp-top')"><img src="icon-192.png" alt=""><span>Pinjam Buku untuk Santri</span></button><nav><button onclick="lpGo('lp-cara')">Cara kerja</button><button onclick="lpGo('lp-fitur')">Fitur</button><button onclick="lpGo('lp-pasang')">Pasang</button><button onclick="lpGo('lp-tim')">Pembuat</button><button onclick="lpGo('lp-faq')">FAQ</button></nav><button class="lbt lic" aria-label="Ganti tema" onclick="lpTema()">🌓</button><button class="lbt p" onclick="lpClose()">Buka aplikasi →</button></div></header>
+<div id="lp-top"></div><section class="lhero"><div class="lw"><img class="lg" src="icon-512.png" alt="Pinjam Buku untuk Santri"><h1>Pinjam Buku<br><em>untuk Santri</em></h1><p class="lsub">Sistem perpustakaan Bagian Pendidikan Literasi ISWA 2027–2028. Catat peminjaman, pantau denda, dan lihat rekap santri dalam satu aplikasi.</p>
+<div class="cta"><button class="lbt p" onclick="lpCta()">⬇ Pasang untuk ${OSN[os]}</button><button class="lbt" onclick="lpClose()">Buka aplikasi ›</button></div>
+<div class="bdg"><span>💻 Windows · macOS · Linux · Android · iPhone</span><span>🔑 Masuk dengan PIN, tanpa akun</span><span>📴 Bisa dibuka offline</span></div>
+<div class="dev"><div class="pl"><span>Mingguan</span><span class="on">Bulanan</span><span>Tahunan</span></div><div class="lbars"><i style="height:35%"></i><i style="height:62%"></i><i style="height:48%"></i><i style="height:88%"></i><i style="height:70%"></i><i style="height:55%"></i></div><div class="rw"><span>Peminjam terbanyak</span><b>Rekap otomatis</b></div><div class="rw"><span>Genre favorit</span><b>Rekap otomatis</b></div><div class="rw"><span>Angkatan paling sering meminjam</span><b>Rekap otomatis</b></div></div></div></section>
+<section id="lp-cara"><div class="lw"><h2>Cara kerja</h2><p class="lead">Tiga langkah, dari buka aplikasi sampai rekap.</p><div class="g3"><div class="lcd"><div class="ln">1</div><h3>Pilih peran</h3><p>Peserta, Admin, atau Presensi. Masukkan PIN dari admin, lalu peserta memilih Putra atau Putri.</p></div><div class="lcd"><div class="ln">2</div><h3>Catat peminjaman</h3><p>Isi judul buku, nama, kelas, dan kategori. Denda dihitung otomatis bila telat.</p></div><div class="lcd"><div class="ln">3</div><h3>Lihat rekap</h3><p>Admin membuka Rekap Periode: siapa paling banyak meminjam, genre, buku favorit, dan angkatan.</p></div></div></div></section>
+<section id="lp-fitur"><div class="lw"><h2>Fitur</h2><p class="lead">Semua yang dibutuhkan perpustakaan, dalam satu halaman.</p><div class="g3">${grid(FT,f=>`<div class="lcd"><div class="e">${f[0]}</div><h3>${f[1]}</h3><p>${f[2]}</p></div>`)}</div></div></section>
+<section id="lp-pasang"><div class="lw"><h2>Pasang aplikasi</h2><p class="lead">Pilih perangkatmu. Ada video tutorialnya.</p><div id="lpp">${pasang()}</div></div></section>
+<section id="lp-tim"><div class="lw"><h2>Dibuat oleh Bagian Literasi</h2><p class="lead">Tim Bagian Pendidikan Literasi ISWA 2027–2028 yang mengelola Pinjam Buku untuk Santri.</p><div class="team">${tim.length?grid(tim,p=>`<div class="tm">${p.p?`<img src="${p.p}" alt="">`:"<i>👤</i>"}<b>${esc(p.n||"")}</b><br><small>${esc(p.j||"")}</small></div>`):'<p class="lead" style="margin:0">Daftar tim akan tampil di sini. Admin mengisinya lewat menu Profil Bagian.</p>'}</div></div></section>
+<section id="lp-faq"><div class="lw"><h2>Pertanyaan umum</h2><p class="lead"></p>${grid(FQ,q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`)}</div></section>
+<footer><div class="lw"><div>© Bagian Pendidikan Literasi ISWA 2027–2028 · Dibuat untuk keperluan internal</div><button class="lbt p" onclick="lpClose()">Buka aplikasi →</button></div></footer>`}
+window.lpOpen=()=>{if($("#lp"))return;const e=document.createElement("div");e.id="lp";if(matchMedia("(prefers-color-scheme: light)").matches)e.classList.add("lt");e.innerHTML=html();document.body.appendChild(e);document.body.style.overflow="hidden"};
+window.lpClose=()=>{try{localStorage.setItem(LPK,"1")}catch(e){}const e=$("#lp");if(e)e.remove();document.body.style.overflow=document.getElementById("kx")?"hidden":""};
+window.lpGo=id=>{const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:"smooth",block:"start"})};
+window.lpTema=()=>{const e=$("#lp");if(e)e.classList.toggle("lt")};
+window.lpPlat=k=>{S.lp=k;const e=$("#lpp");if(e)e.innerHTML=pasang()};
+window.lpCta=()=>{if(dip)return kpInstall();S.lp=osNow();const e=$("#lpp");if(e)e.innerHTML=pasang();lpGo("lp-pasang")};
+if(!seen()||location.hash=="#tentang")lpOpen();
+})();
 
 render();
 })();

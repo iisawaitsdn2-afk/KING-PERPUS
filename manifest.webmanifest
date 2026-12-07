@@ -1,6 +1,6 @@
 {
-  "name": "KING PERPUS – Literasi ISWA 2027–2028",
-  "short_name": "King Perpus",
+  "name": "Pinjam Buku untuk Santri – Literasi ISWA 2027–2028",
+  "short_name": "Pinjam Buku",
   "description": "Sistem perpustakaan Bagian Pendidikan Literasi ISWA: peminjaman buku, denda, anggota, dan presensi.",
   "lang": "id",
   "start_url": "./index.html",
