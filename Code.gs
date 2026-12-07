@@ -18,7 +18,7 @@ function save(d){const L=d.loans||[],A=d.accounts||[];
  const ar=a=>[a.name||"",String(a.kelas||""),gt(a.g)];
  put(S.AP,AH,A.filter(a=>a.g=="L").map(ar));put(S.AW,AH,A.filter(a=>a.g=="P").map(ar));put(S.AX,AH,A.filter(a=>a.g!="L"&&a.g!="P").map(ar));
  put(S.B,["Judul","Penulis","Kategori"],(d.books||[]).map(b=>[b.t||"",b.p||"",b.c||""]));
- put(S.F,["Nama","Jabatan","Foto"],(d.profiles||[]).map(p=>[p.n||"",p.j||"",(p.p||"").length<49000?(p.p||""):""]));
+ put(S.F,["Nama","Jabatan","Foto","Cerita","Instagram","WhatsApp","Pembuat"],(d.profiles||[]).map(p=>[p.n||"",p.j||"",(p.p||"").length<49000?(p.p||""):"",p.s||"",p.ig||"",p.wa||"",p.c?"1":""]));
  put(S.T,["Tanggal","Nama","Masuk","Pulang"],(d.att||[]).map(x=>[x.date||"",x.name||"",x.in||"",x.out||""]));
  const p=d.pins||{};put(S.N,["Peran","PIN"],[["peserta",p.peserta||""],["admin",p.admin||""],["presensi",p.presensi||""]]);
  rekap()}
@@ -27,7 +27,7 @@ function load(){const lm=(rows,g)=>rows.map(r=>({date:dt(r[0]),title:String(r[1]
  const am=(rows,g)=>rows.map(r=>({name:String(r[0]),kelas:String(r[1]),g:g}));
  const accounts=[].concat(am(rd(S.AP,3),"L"),am(rd(S.AW,3),"P"),am(rd(S.AX,3),""));
  const books=rd(S.B,3).map(r=>({t:String(r[0]),p:String(r[1]),c:String(r[2])}));
- const profiles=rd(S.F,3).map(r=>({n:String(r[0]),j:String(r[1]),p:String(r[2])}));
+ const profiles=rd(S.F,7).map(r=>({n:String(r[0]),j:String(r[1]),p:String(r[2]),s:String(r[3]||""),ig:String(r[4]||""),wa:String(r[5]||""),c:r[6]?1:0}));
  const att=rd(S.T,4).map(r=>({date:dt(r[0]),name:String(r[1]),in:String(r[2]||""),out:String(r[3]||"")}));
  const pins={};rd(S.N,2).forEach(r=>pins[r[0]]=String(r[1]));
  return{loans:loans,accounts:accounts,books:books,profiles:profiles,att:att,pins:Object.keys(pins).length?pins:undefined}}
