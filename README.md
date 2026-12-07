@@ -1,6 +1,6 @@
-# 👑 KING PERPUS
+# 📚 Pinjam Buku untuk Santri
 
-Sistem perpustakaan **Bagian Pendidikan Literasi ISWA 2027–2028**.
+Sistem perpustakaan **Bagian Pendidikan Literasi ISWA 2027–2028** (sebelumnya bernama KING PERPUS).
 Aplikasi web satu halaman (PWA) untuk mencatat peminjaman buku, memantau denda,
 mengelola anggota, dan presensi penjaga perpustakaan.
 
