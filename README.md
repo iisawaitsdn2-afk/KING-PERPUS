@@ -16,7 +16,7 @@ mengelola anggota, dan presensi penjaga perpustakaan.
 - **Rekap bulanan**: grafik peminjaman dan denda per bulan, per kategori, dan peminjam terbanyak.
 - **Rekap periode** (menu Admin → *Rekap Periode*): mingguan, bulanan, dan tahunan, bisa disaring Putra / Putri. Isinya peminjam terbanyak, genre yang sering dibaca, buku favorit santri, serta angkatan (kelas) yang paling sering dan paling jarang meminjam.
 - **Gender Putra / Putri**: peminjaman dan anggota dicatat per gender, dan masuk ke tab Google Sheets yang terpisah.
-- **Cara pasang aplikasi**: panduan Windows, Linux, macOS, Android, dan iPhone, lengkap dengan tempat video tutorial.
+- **Cara pasang aplikasi**: panduan Windows, Linux, macOS, Android, dan iPhone.
 - **Intro**: pengenalan aplikasi lebih dulu, lalu halaman "Dibuat oleh" yang menampilkan tim Bagian Literasi.
 - **Presensi penjaga**: absen masuk dan pulang.
 - **Unduh rekap PDF**.
