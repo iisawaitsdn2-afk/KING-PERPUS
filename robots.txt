@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://iisawaitsdn2-afk.github.io/KING-PERPUS/sitemap.xml
